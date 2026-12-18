@@ -1,7 +1,18 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"net/http"
+)
+
+func homeHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Welcome to Clothing Store!")
+}
 
 func main() {
-	fmt.Println("Welcome to clothing backend")
+	http.HandleFunc("/", homeHandler)
+
+	fmt.Println("Clothing server running on http://localhost:8080")
+
+	http.ListenAndServe(":8080", nil)
 }
