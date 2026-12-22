@@ -1,6 +1,7 @@
 package main
 
 import (
+	"clothing/backend/db"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -59,6 +60,28 @@ func productsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	database, err := db.ConnectDB()
+	if err != nil {
+		fmt.Println("Database connection failed:", err)
+		return
+	}
+	defer database.Close()
+
+	fmt.Println("Database connected successfully!")
+	if err := db.CreateProductsTable(database); err != nil {
+		fmt.Println("Could not create products table:", err)
+		return
+	}
+
+	fmt.Println("Products table created successfully!")
+
+	err = db.InsertProduct(database, "Denim Jacket", 18000, "NGN")
+	if err != nil {
+		fmt.Println("Could not insert product:", err)
+		return
+	}
+	fmt.Println("Product inserted successfully!")
+
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/products", productsHandler)
 	http.HandleFunc("/products/create", createProductHandler)
