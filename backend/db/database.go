@@ -6,6 +6,13 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+type Product struct {
+	ID       int
+	Name     string
+	Price    float64
+	Currency string
+}
+
 func ConnectDB() (*sql.DB, error) {
 	database, err := sql.Open("sqlite", "./backend/db/clothing.db")
 	if err != nil {
@@ -41,4 +48,27 @@ func InsertProduct(database *sql.DB, name string, price float64, currency string
 		return err
 	}
 	return nil
+}
+func GetProducts(database *sql.DB) ([]Product, error) {
+	query := `
+	    SELECT * FROM products; 
+	`
+	rows, err := database.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var products []Product
+	for rows.Next() {
+		var id int
+		var name string
+		var price float64
+		var currency string
+
+		err := rows.Scan(&id, &name, &price, &currency)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return nil, err
 }
