@@ -69,6 +69,15 @@ func GetProducts(database *sql.DB) ([]Product, error) {
 		if err != nil {
 			return nil, err
 		}
+		products = append(products, Product{
+			ID:       id,
+			Name:     name,
+			Price:    price,
+			Currency: currency,
+		})
 	}
-	return nil, err
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return products, nil
 }

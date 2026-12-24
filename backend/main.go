@@ -2,6 +2,7 @@ package main
 
 import (
 	"clothing/backend/db"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -39,24 +40,17 @@ func createProductHandler(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func productsHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
+func productsHandler(database *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		products, err := db.GetProducts(database)
 
-	products := []Product{
-		{
-			ID:       1,
-			Name:     "Classic T-Shirt",
-			Price:    8500,
-			Currency: "NGN",
-		},
-		{
-			ID:       2,
-			Name:     "Polo",
-			Price:    8000,
-			Currency: "NGN",
-		},
+		if err != nil {
+			http.Error(w, "could not retieve products", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(products)
 	}
-	json.NewEncoder(w).Encode(products)
 }
 
 func main() {
@@ -75,15 +69,8 @@ func main() {
 
 	fmt.Println("Products table created successfully!")
 
-	err = db.InsertProduct(database, "Denim Jacket", 18000, "NGN")
-	if err != nil {
-		fmt.Println("Could not insert product:", err)
-		return
-	}
-	fmt.Println("Product inserted successfully!")
-
 	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/products", productsHandler)
+	http.HandleFunc("/products", productsHandler(database))
 	http.HandleFunc("/products/create", createProductHandler)
 
 	fmt.Println("Clothing server running on http://localhost:8080/products")
