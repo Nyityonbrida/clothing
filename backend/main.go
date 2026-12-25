@@ -18,26 +18,33 @@ type Product struct {
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Welcome to Clothing Store!")
 }
-func createProductHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	var product Product
-	err := json.NewDecoder(r.Body).Decode(&product)
+func createProductHandler(database *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var product Product
+		err := json.NewDecoder(r.Body).Decode(&product)
 
-	if err != nil {
-		http.Error(w, "Invalid product data", http.StatusBadRequest)
-		return
-	}
-	if product.Price <= 0 || product.Name == "" {
-		http.Error(w, "Product price and name must be valid", http.StatusBadRequest)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(product)
+		if err != nil {
+			http.Error(w, "Invalid product data", http.StatusBadRequest)
+			return
+		}
+		if product.Price <= 0 || product.Name == "" {
+			http.Error(w, "Product price and name must be valid", http.StatusBadRequest)
+			return
+		}
+		err = db.InsertProduct(database, product.Name, product.Price, product.Currency)
+		if err != nil {
+			http.Error(w, "Could not save product", http.StatusInternalServerError)
+			return
+		}
 
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(product)
+	}
 }
 
 func productsHandler(database *sql.DB) http.HandlerFunc {
@@ -71,7 +78,7 @@ func main() {
 
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/products", productsHandler(database))
-	http.HandleFunc("/products/create", createProductHandler)
+	http.HandleFunc("/products/create", createProductHandler(database))
 
 	fmt.Println("Clothing server running on http://localhost:8080/products")
 

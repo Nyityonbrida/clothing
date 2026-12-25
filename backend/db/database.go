@@ -43,7 +43,7 @@ func InsertProduct(database *sql.DB, name string, price float64, currency string
 	INSERT INTO products (name, price, currency)
 	VALUES (?,?,?);
 	`
-	_, err := database.Exec(query, name, price, currency)
+	result, err := database.Exec(query, name, price, currency)
 	if err != nil {
 		return err
 	}
