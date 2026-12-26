@@ -35,11 +35,12 @@ func createProductHandler(database *sql.DB) http.HandlerFunc {
 			http.Error(w, "Product price and name must be valid", http.StatusBadRequest)
 			return
 		}
-		err = db.InsertProduct(database, product.Name, product.Price, product.Currency)
+		id, err := db.InsertProduct(database, product.Name, product.Price, product.Currency)
 		if err != nil {
 			http.Error(w, "Could not save product", http.StatusInternalServerError)
 			return
 		}
+		product.ID = int(id)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)

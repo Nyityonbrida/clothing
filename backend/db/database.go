@@ -38,16 +38,20 @@ func CreateProductsTable(database *sql.DB) error {
 	}
 	return nil
 }
-func InsertProduct(database *sql.DB, name string, price float64, currency string) error {
+func InsertProduct(database *sql.DB, name string, price float64, currency string) (int64, error) {
 	query := `
 	INSERT INTO products (name, price, currency)
 	VALUES (?,?,?);
 	`
 	result, err := database.Exec(query, name, price, currency)
 	if err != nil {
-		return err
+		return 0, err
 	}
-	return nil
+	id, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
 }
 func GetProducts(database *sql.DB) ([]Product, error) {
 	query := `
